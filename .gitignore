@@ -1,0 +1,4 @@
+// Fichier : ocass-agent-ia/backend/.gitignore
+node_modules/
+.env
+.DS_Store
