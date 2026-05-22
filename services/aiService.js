@@ -1,7 +1,7 @@
 // Fichier : ocass-agent-ia/backend/services/aiService.js
 const { ChatGroq } = require("@langchain/groq");
+const { getProductsForAI } = require('../controllers/productController');
 
-// Initialisation avec le modèle actuel recommandé par Groq
 const chatModel = new ChatGroq({
   apiKey: process.env.GROQ_API_KEY,
   model: "llama-3.3-70b-versatile",
@@ -10,18 +10,22 @@ const chatModel = new ChatGroq({
 
 const getAgentResponse = async (userMessage) => {
   try {
+    // 1. On va chercher les produits réels
+    const productList = await getProductsForAI();
+    
+    // 2. On injecte ces données dans le contexte système
     const response = await chatModel.invoke([
       {
         role: "system",
-        content: "Tu es un assistant commercial expert pour le marché Ocass à Touba. Réponds en français de manière concise."
+        content: `Tu es un assistant commercial pour le marché Ocass. Voici le stock actuel :\n${productList}\nRéponds en français, sois poli et propose uniquement des produits disponibles.`
       },
       { role: "user", content: userMessage }
     ]);
     
     return response.content;
   } catch (error) {
-    console.error("Détail de l'erreur Groq :", error.message);
-    return "Erreur technique : Impossible de contacter l'intelligence artificielle.";
+    console.error("Erreur IA :", error.message);
+    return "Désolé, je rencontre un problème technique.";
   }
 };
 
